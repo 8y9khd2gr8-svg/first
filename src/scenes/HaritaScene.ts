@@ -16,8 +16,12 @@ const MERKEZ = { x: 360, y: HARITA_Y + 280 }; // uzaydan inişte yakınlaşılan
 const KAYDIRMA: Record<string, [number, number]> = { nemrut: [-10, -22], gobeklitepe: [14, 22] };
 // Şehir adı işaretin altında durur; sıkışık yerlerde üstüne alınır.
 const AD_USTTE = new Set(['nemrut', 'karadeniz']);
-// Zıpzıp işaretin sol üstünde durur; haritanın sol kenarındaki durakta sağ üstte.
-const ZIPZIP_SAGDA = new Set(['truva', 'karadeniz']);
+// Adı yandaki işarete değen duraklarda ad biraz yana kayar.
+const AD_YANA: Record<string, number> = { nemrut: -36 };
+const adYeri = (id: string, p: Nokta): Nokta => ({ x: p.x + (AD_YANA[id] ?? 0), y: p.y + (AD_USTTE.has(id) ? -56 : 56) });
+// Zıpzıp'ın durağa göre aday yerleri (sırayla denenir): başka bir durağı ya da yazısını örtmeyen ilk yer seçilir.
+const ZIPZIP_ADAYLARI: [number, number][] = [[-40, -86], [40, -86], [0, -100], [86, 8], [-86, 8], [78, -24], [-78, -24]];
+const ZIPZIP_OLCEK = 0.3;
 
 type Veri = { giris?: 'uzay'; yolculukDen?: string };
 type Nokta = { x: number; y: number };
@@ -71,12 +75,20 @@ export class HaritaScene extends Phaser.Scene {
     });
 
     const zipzipDurak = yolculukVar ? TURKIYE[siradaki - 1] : TURKIYE[siradaki === -1 ? TURKIYE.length - 1 : siradaki];
-    const zipzip = new Zipzip(this, 0, 0, 0.24);
+    const zipzip = new Zipzip(this, 0, 0, ZIPZIP_OLCEK);
     zipzip.yoneDon(BOLUM_YONU.turkiye);
     const zipzipYeri = (d: Durak): Nokta => {
       const k = konum(d.id);
-      // Zıpzıp durağın üstünde, yazıları kapatmadan durur.
-      return { x: k.x + (ZIPZIP_SAGDA.has(d.id) ? 30 : -30), y: k.y - 72 };
+      // Zıpzıp (yaklaşık 80 noktalık) başka bir durağın işaretine ve hiçbir durağın adına (ad kutusu ~150×34) değmemeli.
+      const isaretler = TURKIYE.filter((o) => o.id !== d.id).map((o) => konum(o.id));
+      const adlar = TURKIYE.map((o) => ({ ...adYeri(o.id, konum(o.id)), yari: o.yer.length * 7 + 52 }));
+      // Her aday için örtme puanı: 0 = hiçbir şeye değmiyor. Hepsi değiyorsa en az değen seçilir.
+      const puan = (p: Nokta) =>
+        (p.x < 40 || p.x > HARITA_BOYUTU.genislik - 40 || p.y < HARITA_Y + 50 ? 10 : 0) +
+        isaretler.filter((e) => Phaser.Math.Distance.Between(p.x, p.y, e.x, e.y) <= 78).length * 3 +
+        adlar.filter((a) => Math.abs(p.x - a.x) < a.yari && Math.abs(p.y - a.y) < 57).length * 2;
+      const adaylar = ZIPZIP_ADAYLARI.map(([ox, oy]) => ({ x: k.x + ox, y: k.y + oy }));
+      return adaylar.reduce((en, p) => (puan(p) < puan(en) ? p : en));
     };
     const ilkYer = zipzipYeri(zipzipDurak);
     zipzip.yerlestir(ilkYer.x, ilkYer.y);
@@ -105,10 +117,31 @@ export class HaritaScene extends Phaser.Scene {
         .text(x, 150, 'Türkiye Turu', { fontFamily: YAZI_TIPI, fontStyle: 'bold', fontSize: '84px', color: '#FFC93C', stroke: '#0b1430', strokeThickness: 14 })
         .setOrigin(0.5),
     );
-    const altYazi = this.add
-      .text(x, 900, '', { fontFamily: YAZI_TIPI, fontStyle: 'bold', fontSize: '44px', color: '#ffffff' })
-      .setOrigin(0.5);
-    arayuz.push(altYazi);
+    // Sıradaki durak kartı: durağın simgesi ve adı büyük; karta dokunmak durağa dokunmakla aynı.
+    const kart = this.add.container(x, 910);
+    const kartZemin = this.add.graphics();
+    kartZemin.fillStyle(0xffffff, 0.12).fillRoundedRect(-300, -80, 600, 160, 44).lineStyle(4, 0xffc93c, 0.8).strokeRoundedRect(-300, -80, 600, 160, 44);
+    kart.add(kartZemin);
+    const kartSimge = this.add.container(-210, 0);
+    kart.add(kartSimge);
+    const ustYazi = this.add.text(-140, -30, '', { fontFamily: YAZI_TIPI, fontSize: '30px', color: '#cfe3ff' }).setOrigin(0, 0.5);
+    const altYazi = this.add.text(-140, 22, '', { fontFamily: YAZI_TIPI, fontStyle: 'bold', fontSize: '52px', color: '#ffffff' }).setOrigin(0, 0.5);
+    kart.add([ustYazi, altYazi]);
+    const kartiYaz = (ust: string, d: Durak) => {
+      ustYazi.setText(ust);
+      altYazi.setText(d.yer);
+      kartSimge.removeAll(true);
+      kartSimge.add([this.add.circle(0, 0, 54, RENK.turuncu).setStrokeStyle(5, RENK.beyaz), durakSimgesi(this, d, 0, 2, 58)]);
+    };
+    kart.setSize(600, 160).setInteractive({ useHandCursor: true });
+    let kartAcik = false;
+    kart.on('pointerdown', () => {
+      if (!kartAcik || siradaki === -1) return;
+      bip(880, 0.08, 'square', 0.12);
+      sustur();
+      this.scene.start('Durak', { durakId: TURKIYE[siradaki].id });
+    });
+    arayuz.push(kart);
     const kapi = this.add.container(x, 1100);
     const g = this.add.graphics();
     g.fillStyle(0xffffff, 0.12).fillRoundedRect(-280, -70, 560, 140, 40);
@@ -135,7 +168,10 @@ export class HaritaScene extends Phaser.Scene {
     arayuz.push(kapi);
 
     const durumuSoyle = () => {
-      altYazi.setText(siradaki === -1 ? 'Türkiye Turu’nu bitirdin! 🏆' : siradaki === 0 ? 'İlk durağa dokun ve başla!' : `Sıradaki durak: ${TURKIYE[siradaki].yer}`);
+      if (siradaki !== -1) {
+        kartiYaz(siradaki === 0 ? 'İlk durağa dokun ve başla!' : 'Sıradaki durak', TURKIYE[siradaki]);
+        kartAcik = true;
+      }
       konus(siradaki === -1 ? M.turBitti : siradaki === 0 ? M.turaHosgeldin : M.siradaki(TURKIYE[siradaki].yer));
     };
 
@@ -146,7 +182,7 @@ export class HaritaScene extends Phaser.Scene {
           this.scene.start('Sertifika', { bolum: 'turkiye' });
         }, { genislik: 520, yukseklik: 130, yaziBoyu: 54 }),
       );
-      altYazi.setVisible(false);
+      kart.setVisible(false);
     }
 
     if (yolculukVar) {
@@ -156,7 +192,7 @@ export class HaritaScene extends Phaser.Scene {
       const izBas = konum(TURKIYE[siradaki - 1].id);
       const izSon = konum(hedef.id);
       let adimNo = 0;
-      altYazi.setText('Yola çıkıyoruz!');
+      kartiYaz('Yola çıkıyoruz!', hedef);
       konus(M.yolaCikiyoruz);
       this.time.delayedCall(700, () =>
         zipzip.yolculuk(
@@ -191,15 +227,21 @@ export class HaritaScene extends Phaser.Scene {
   private isaret(durak: Durak, acik: boolean, bitti: boolean, siradaki: boolean) {
     const { x: dx, y: dy } = konum(durak.id);
     const isaret = this.add.container(dx, dy);
-    isaret.add(this.add.circle(0, 0, 34, bitti ? RENK.sari : acik ? RENK.turuncu : 0x6b7280).setStrokeStyle(5, RENK.beyaz));
-    isaret.add(acik ? durakSimgesi(this, durak, 0, 2, 36) : this.add.text(0, 2, '🔒', { fontSize: '36px' }).setOrigin(0.5));
-    if (bitti) isaret.add(bittiYildizi(this, 26, -26, 15));
+    // Yere düşen hafif gölge: işaret haritanın üstünde duruyormuş gibi görünür.
+    isaret.add(this.add.ellipse(0, 34, 62, 16, 0x0b1430, 0.3));
+    isaret.add(this.add.circle(0, 0, 38, bitti ? RENK.sari : acik ? RENK.turuncu : 0x6b7280).setStrokeStyle(5, RENK.beyaz));
+    isaret.add(acik ? durakSimgesi(this, durak, 0, 2, 40) : this.add.text(0, 2, '🔒', { fontSize: '38px' }).setOrigin(0.5));
+    if (bitti) isaret.add(bittiYildizi(this, 29, -29, 16));
+    const adNokta = adYeri(durak.id, { x: 0, y: 0 });
     const ad = this.add
-      .text(0, AD_USTTE.has(durak.id) ? -52 : 52, durak.yer, { fontFamily: YAZI_TIPI, fontStyle: 'bold', fontSize: '24px', color: '#ffffff', stroke: '#0b1430', strokeThickness: 6 })
+      .text(adNokta.x, adNokta.y, durak.yer, { fontFamily: YAZI_TIPI, fontStyle: 'bold', fontSize: '24px', color: '#ffffff' })
       .setOrigin(0.5);
     // Haritanın kenarında yazı kesilmesin.
-    ad.x = Phaser.Math.Clamp(dx, ad.width / 2 + 6, HARITA_BOYUTU.genislik - ad.width / 2 - 6) - dx;
-    isaret.add(ad);
+    ad.x = Phaser.Math.Clamp(dx + adNokta.x, ad.width / 2 + 16, HARITA_BOYUTU.genislik - ad.width / 2 - 16) - dx;
+    // Ad koyu bir kutunun içinde: yeşil karada da mavi denizde de okunur.
+    const kutu = this.add.graphics();
+    kutu.fillStyle(0x0b1430, 0.78).fillRoundedRect(ad.x - ad.width / 2 - 12, ad.y - ad.height / 2 - 2, ad.width + 24, ad.height + 4, 16);
+    isaret.add([kutu, ad]);
     isaret.setSize(80, 80).setInteractive({ useHandCursor: true });
     isaret.on('pointerdown', () => {
       if (!acik) {

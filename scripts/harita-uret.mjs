@@ -36,15 +36,23 @@ const komsular = ulkeler
   .map((d) => `<path d="${d}"/>`)
   .join('');
 
+// Denizde birkaç sabit, küçük dalga (süs değil, deniz olduğu anlaşılsın; hareket etmez).
+const dalgalar = [[60, 70], [250, 55], [420, 80], [610, 60], [300, 500], [470, 520], [620, 490], [90, 520]]
+  .map(([x, y]) => `<path d="M${x} ${y} q12 -10 24 0 t24 0"/>`)
+  .join('');
+
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${G} ${Y}" width="${G * 2}" height="${Y * 2}">
 <defs>
 <clipPath id="cerceve"><rect width="${G}" height="${Y}" rx="40"/></clipPath>
-<linearGradient id="deniz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2F8FE0"/><stop offset="1" stop-color="#1C5FB8"/></linearGradient>
+<linearGradient id="deniz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4FB6F2"/><stop offset="1" stop-color="#2A7AD6"/></linearGradient>
+<linearGradient id="kara" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86DB84"/><stop offset="1" stop-color="#4DB262"/></linearGradient>
 </defs>
 <g clip-path="url(#cerceve)">
 <rect width="${G}" height="${Y}" fill="url(#deniz)"/>
-<g fill="#4E9E62" stroke="#3B7F4E" stroke-width="1" opacity="0.55">${komsular}</g>
-<path d="${yol(turkiye)}" fill="#5BC46A" stroke="#FFC93C" stroke-width="5" stroke-linejoin="round"/>
+<g fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="3" stroke-linecap="round">${dalgalar}</g>
+<g fill="#8CCB97" stroke="#6FAE7B" stroke-width="1" opacity="0.6">${komsular}</g>
+<path d="${yol(turkiye)}" transform="translate(0 9)" fill="#0b1430" opacity="0.28"/>
+<path d="${yol(turkiye)}" fill="url(#kara)" stroke="#FFC93C" stroke-width="6" stroke-linejoin="round"/>
 </g>
 <rect width="${G}" height="${Y}" rx="40" fill="none" stroke="#ffffff" stroke-opacity="0.25" stroke-width="4"/>
 </svg>`;

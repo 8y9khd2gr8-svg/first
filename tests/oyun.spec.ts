@@ -218,6 +218,23 @@ test('tam sürüm: ödeme kilidi ebeveyn kilidine götürür, satın alınca bö
   expect(kayit.disIstekler).toEqual([]);
 });
 
+// Harita deneme tasarımı (27 Aralık): "Sıradaki durak" kartı durağın simgesi ve adıyla büyük; karta dokunmak durağa dokunmakla aynı.
+test('Türkiye haritası: sıradaki durak kartına dokununca o durak açılır', async ({ page }) => {
+  const kayit = await oyunuAc(page, { 'zipzip-ilerleme-v1': JSON.stringify(['istanbul', 'truva']) });
+  await sahneAc(page, 'Harita', {});
+  const durak = await page.evaluate(async () => {
+    const oyun = (window as any).oyun;
+    const s = oyun.scene.getScene('Harita');
+    const kart = s.children.list.find((o: any) => (o.list ?? []).some((c: any) => c.text === 'Denizli'));
+    if (!kart) return 'kart yok';
+    kart.emit('pointerdown');
+    await new Promise((r) => setTimeout(r, 500));
+    return oyun.scene.getScene('Durak').sys.isActive() ? oyun.scene.getScene('Durak').durakId : 'açılmadı';
+  });
+  expect(durak).toBe('pamukkale');
+  expect(kayit.hatalar).toEqual([]);
+});
+
 test('durak bitince harita kutlar (sıralı ve serbest bölüm)', async ({ page }) => {
   const kayit = await oyunuAc(page, { ...BETA, 'zipzip-ilerleme-v1': JSON.stringify(['yumurta', 'tenis']) });
   await sahneAc(page, 'Dinozor', { yolculukDen: 'yumurta' });
