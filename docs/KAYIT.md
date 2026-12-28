@@ -96,6 +96,11 @@ Onay verilmemiş, ertelenmiş ya da reddedilmiş öneriler de buraya yazılır; 
 
 ## 4. Oturum günlüğü (en yeni üstte)
 
+### 28 Aralık 2026 — Test listesi, bağlantı satırı, beta takvimi seçenekleri (oturum session_01AiPL2GHPfPsATn8U6pXPEa)
+**#178 (yeni harita):** GitHub 9/9 yeşil; kullanıcı "daha sonra" dedi, açık bekliyor. **👤 iPhone testi** 1-2 gün içinde (kullanıcı).
+**Yapılanlar (kullanıcı seçti):** telefon-kontrol-listesi.md'ye K1-K2 (Kapadokya) ve H1-H4 (#178 birleşirse); ebeveyn köşesinin altında sadece mağaza paketinde "Uygulama bağlantısı: var ✓ / YOK ⚠️" (`satinAlma.ts uygulamaBaglantisi`, test kayit.test.ts); magaza-rehberi.md'ye "her zaman npm run magaza" notu; veri denetimi (hafif): 12 kayıt anahtarı zipzip- ile başlıyor, silme ve gizlilik kapsıyor.
+**⏳ Beta takvimi (karar bekliyor):** seçenekler A-E `docs/rapor-2026-12-28/Zip-Zip-28-Aralik-rapor.txt` (önerilen A: yarıyıl tatilinde Play kapalı test; Şubat ortası başvuru, Mart başı yayın). 🔎 yarıyıl tarihleri doğrulanmadı.
+
 ### 28 Ekim 2026 — #174 birleşti, K48 tasarımı, #157 telefon planı (oturum session_01AiPL2GHPfPsATn8U6pXPEa)
 **Kullanıcı kararları (28 Ekim):** (1) #174 kod incelemesiyle doğrulanıp kontroller yeşilse birleşir; birleştirme mağaza yayını onayı değildir. (2) K48 karar + tasarım (mağaza doğrulaması esas). (3) Telefon: önce Z1, sonra İstanbul → Truva → Pamukkale; sadece gerçek cihazdaki test "gerçek cihaz testi" sayılır. (4) #157'ye dokunulmaz, ayrı telefon planı. (5) Pasaport (K51) ve K45 ödeme güvenliği ve temel telefon testlerinden sonra. (6) Onay/gerçek cihaz koşulları atlanmaz.
 **#174 birleşti → main 8ca0da4** (GitHub 10/10 yeşil okundu). Kod incelemesi: mağaza paketinde işaret varsayılan olarak kilitli (köprü yoksa da 'magaza'; `?odeme=deneme` mağaza paketinde işe yaramaz); test sitesi ödemesiz (yayın iş akışı işaretsiz derler, test denetler); ödeyenin cihaz kaydı ve köprü varken satın alma/geri yükleme aynen. Kalan risk: Mac'te elle `npm run build` + `cap sync` yapılırsa işaret konmaz (köprü varken fark etmez). 🔎 gerçek cihazda denenmedi.

@@ -1,0 +1,39 @@
+Zıp Zıp Dünya – kısa rapor (27-28 Aralık 2026)
+
+1) DURUM
+- Ana dal (main) d975034: 28 Ekim'de birleşenler #174 (mağaza paketinde ödeme kilidi), #175 (iade tasarımı, belge), #176 (iade edilen tam sürüm kapanır), #177 (Kapadokya manzarası). Test sitesine son yayın başarılı.
+- Açık PR'lar: #178 yeni Türkiye haritası (testler yeşil, kullanıcı "sonra" dedi), bu raporun PR'ı, #157 tarayıcı güvenlik kuralı (telefon denemesi bekliyor; dokunulmadı).
+- 🔎 Hiçbir şey gerçek iPhone'da, gerçek mağazada ya da çocukla denenmedi. iPhone testi 1-2 gün içinde yapılacak.
+
+2) GÖRSEL DENEME (#178, birleşmedi)
+- Karar: oyunun tamamını yeniden çizmek yerine önce tek ekran. Seçilen: Türkiye haritası.
+- Yapılan: deniz ve kara canlı (geçişli renk, sabit küçük dalgalar, gölge); durak işaretleri büyük ve gölgeli; şehir adları koyu kutuda; Zıpzıp büyük ve artık hiçbir şehir adını örtmüyor (eskiden Denizli sıradayken "İstanbul"u örtüyordu); boş kalan alta "Sıradaki durak" kartı (simge + ad, dokununca durak açılır). Hareket eden yeni süs yok.
+- Test: GitHub testleri 9/9 yeşil. 🔎 iPhone'da görülmedi.
+
+3) BU TURDA YAPILANLAR (PR, testler yerelde geçti)
+- iPhone test listesi güncellendi: Kapadokya (K1-K2) ve yeni harita (H1-H4, sadece #178 birleşirse) eklendi; ödeme ve bağlantı satırının test sitesinde denenemeyeceği yazıldı.
+- Ebeveyn köşesinin altında, sadece mağaza paketinde: "Sürüm … · Uygulama bağlantısı: var ✓ / YOK ⚠️". Telefon testinde uygulamanın telefonla bağlantısı tek bakışta görülür (#157 ve ödeme güvenliği için). Test sitesinde görünmez.
+- Mağaza rehberine not: mağaza paketi her zaman "npm run magaza" ile hazırlanır; "YOK ⚠️" görülürse paket yayınlanmaz.
+- Veri denetimi (hafif): telefonda tutulan 12 kaydın hepsi "zipzip-" ile başlıyor; "Tüm verileri sil" ve gizlilik metni hepsini kapsıyor (otomatik test denetliyor).
+
+4) BETA TAKVİMİ (karar bekliyor)
+Eski plan: Kasım beta, Ocak sonu (yarıyıl) mağaza. Kasım geçti, beta başlamadı.
+Engeller: Play'de yeni kişisel hesap için mağazadan önce en az 12 test kullanıcısıyla 14 gün kapalı test şart; hesap onayı birkaç gün sürebilir. iPhone için Apple geliştirici hesabı (yıllık ücret) ve paketi göndermek için Mac ya da GitHub'dan otomatik gönderim gerekir. Kullanıcıda bekleyenler: iPhone testi, Yağız testi, Play/Apple hesabı, doğal ses (Azure), marka başvurusu, avukat, iletişim e-postası.
+Seçenekler:
+ A (önerilen) Yarıyıl tatilinde beta: iPhone testi + düzeltmeler (Ocak 1. hafta), Play hesabı hemen açılır, ~10-15 Ocak Play kapalı test (+ mümkünse TestFlight) başlar; çocuklar tatilde evde, bol geri bildirim. Şubat ortası mağaza başvurusu, Mart başı yayın. 23 Nisan güncellemesi aynen.
+ B Ocak sonu mağaza hedefini korumak: kapalı test en geç ~8 Ocak başlamalı; hesap yoksa yetişmesi çok zor, aceleyle hata riski.
+ C Önce sadece Android (Play), iPhone mağazası Mac/Apple hesabı gelince.
+ D Hemen hesapsız mini beta: 5-10 aile test sitesini Safari'de dener (ücretsiz, hızlı geri bildirim); mağaza betası A'daki gibi sonra. A ile birlikte yapılabilir.
+ E Mağazayı 23 Nisan'a ertelemek.
+🔎 2026-2027 yarıyıl tatili tarihleri (tahminen 25 Ocak - 5 Şubat 2027) MEB takviminden doğrulanmalı.
+
+5) AÇIK KALAN
+- #178 yeni harita: kullanıcı onayı (beğenirse aynı görsel dil diğer ekranlara).
+- iPhone testi (Z1 zıplama, İstanbul → Truva → Pamukkale → Kapadokya; sonuçlar KAYIT'a).
+- #157 için Android telefonla deneme.
+- Nemrut manzarası (Kapadokya gibi) sırada.
+
+6) BEKLENEN KARARLAR
+1. Beta takvimi: A / B / C / D / E?
+2. #178 yeni harita birleşsin mi, değişiklik mi?
+3. Play geliştirici hesabı ne zaman açılacak (kullanıcı yapar)?

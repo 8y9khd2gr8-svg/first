@@ -5,7 +5,7 @@ import { tumVerileriSil } from '../guvenlik';
 import { geriBildirimAdresi, ILETISIM_EPOSTA } from '../iletisim';
 import { betaDunyaAc, betaDunyaAcikMi } from '../ilerleme';
 import { kameraAcikMi, kameraAyarla, kameraDesteklenir } from '../kamera';
-import { odemeKipi } from '../satinAlma';
+import { odemeKipi, uygulamaBaglantisi } from '../satinAlma';
 
 // Ebeveyn köşesi (kilidin arkasında): özet, pasaport, kurulum, güvenlik, gizlilik, veri silme.
 let donus = 'Pasaport';
@@ -95,7 +95,10 @@ export class EbeveynMenuScene extends Phaser.Scene {
 
     // "Bilgiler sadece bu telefonda" sözü kanıtıyla: dokununca telefonda saklanan her şey listelenir.
     baglanti(1190, '🔒 Bilgiler sadece bu telefonda: göster').on('pointerdown', () => this.scene.start('EbeveynVeri', {}));
-    this.add.text(x, 1256, `Sürüm ${__SURUM__}`, { fontFamily: YAZI_TIPI, fontSize: '24px', color: '#8299bf' }).setOrigin(0.5);
+    // Mağaza paketinde sürümün yanında uygulama bağlantısı da yazar (telefon testinde köprü tek bakışta görülsün).
+    const uygulamaKoprusu = uygulamaBaglantisi();
+    const surumYazisi = uygulamaKoprusu === null ? `Sürüm ${__SURUM__}` : `Sürüm ${__SURUM__} · Uygulama bağlantısı: ${uygulamaKoprusu === 'var' ? 'var ✓' : 'YOK ⚠️'}`;
+    this.add.text(x, 1256, surumYazisi, { fontFamily: YAZI_TIPI, fontSize: '24px', color: uygulamaKoprusu === 'yok' ? '#ffb27a' : '#8299bf' }).setOrigin(0.5);
   }
 }
 

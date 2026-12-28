@@ -35,6 +35,13 @@ export function odemeKipi(uygulamada = Capacitor.isNativePlatform(), magazaPaket
   return 'web';
 }
 
+// Ebeveyn köşesinin altındaki tanı satırı için: uygulamanın köprüsü (Capacitor) sayfada mı?
+// Test sitesinde (mağaza paketi değil, köprü yok) null: satır gösterilmez. Mağaza paketinde köprü yoksa 'yok' (K50, #157 telefon testi).
+export function uygulamaBaglantisi(uygulamada = Capacitor.isNativePlatform(), magazaPaketi = MAGAZA_PAKETI): 'var' | 'yok' | null {
+  if (uygulamada) return 'var';
+  return magazaPaketi ? 'yok' : null;
+}
+
 export function tamSurumVarMi(): boolean {
   if (odemeKipi() === 'web') return true;
   try {
