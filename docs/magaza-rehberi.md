@@ -237,6 +237,9 @@ Adım adım 10 dakikalık kontrol listesi (uçak modu, ses, kamera, sertifika): 
 ## Teknik not (geliştirici için)
 
 - Paket: Capacitor 7. `npm run magaza` → web derlemesi + `cap sync` (android/ ve ios/ klasörlerine kopyalar).
+  **Mağaza paketi her zaman `npm run magaza` ile hazırlanır** (Mac'te elle `npm run build` + `cap sync` değil): sadece o yol pakete
+  "mağaza" işaretini koyar; işaretsiz pakette uygulama köprüsü eksik kalırsa ödeme kilidi açılır (K50). Ebeveyn köşesinin altında
+  "Uygulama bağlantısı: var ✓" görülmeli; "YOK ⚠️" ise paket yayınlanmaz.
 - Uygulama kimliği: `com.zipzipdunya.oyun` (mağazaya ilk gönderimden sonra **değiştirilemez**).
 - İkon ve açılış ekranı kaynakları `assets/`; yeniden üretmek için `npx @capacitor/assets generate --iconBackgroundColor '#14213D' --splashBackgroundColor '#14213D'` (sonra oluşan `icons/` ve `public/manifest.webmanifest` silinmeli; PWA bildirimi vite.config.ts'de).
 - Ekran yönü: sadece dikey (Android manifest, iOS Info.plist). Kamera izni: Android `CAMERA`, iOS `NSCameraUsageDescription`.

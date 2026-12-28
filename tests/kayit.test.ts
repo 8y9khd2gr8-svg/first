@@ -235,6 +235,10 @@ test('mağaza paketinde köprü yoksa ödeme kilidi açılmaz (K50)', async () =
     assert.equal(odemeKipi(true, false), 'magaza', 'köprü var');
     assert.equal(odemeKipi(false, false), 'web', 'test sitesi');
     assert.equal(odemeKipi(), 'web', 'npm test (node) mağaza paketi değildir');
+    const { uygulamaBaglantisi } = await import('../src/satinAlma');
+    assert.equal(uygulamaBaglantisi(true, true), 'var');
+    assert.equal(uygulamaBaglantisi(false, true), 'yok', 'mağaza paketi, köprü yok: ebeveyn köşesinde YOK yazar');
+    assert.equal(uygulamaBaglantisi(false, false), null, 'test sitesinde satır yok');
   } finally {
     delete (globalThis as any).location;
   }

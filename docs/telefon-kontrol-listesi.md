@@ -28,13 +28,14 @@ Erişilebilirlik (hareketi azalt, büyük yazı, VoiceOver) de orada; hareketi a
 görünmez HTML düğmeler); her birinde VoiceOver'ın ne okuduğu ve doğru düğmenin çalışıp çalışmadığı yazılır, ayrıca gerçek oyunda da bakılır.
 Bulutta sadece tarayıcının erişilebilirlik ağacı görüldü (çocuk ekranlarında adsız tek "Canvas"); iPhone davranışı 🔎.
 
-## iPhone: Sürpriz Donma, Pamukkale, Truva (24 Ekim)
+## iPhone: Sürpriz Donma, Pamukkale, Truva, Kapadokya, harita (24 Ekim; 28 Aralık eklendi K1-K2, H1-H4)
 
 **Durum:** hiçbiri gerçek telefonda ya da çocukla denenmedi (sadece bulutta ekransız tarayıcı). Denenmeyen madde 🔎 kalır.
 
 Hazırlık: test sitesi Safari'de, bir kez yenile; ebeveyn köşesinin altındaki sürüm numarasını not et; ses açık, sessiz mod
 düğmesi kapalı; ikinci telefonda kronometre. Türkiye Turu sırası: **İstanbul (1.) ve Pamukkale (3.) duraklarında Sürpriz Donma**,
-Truva'da (2.) Ayna oyunu (`oturum.ts`: durak sırası çiftse donma). Baştan üç durak hepsini kapsar.
+Truva'da (2.) Ayna oyunu (`oturum.ts`: durak sırası çiftse donma). Baştan üç durak hepsini kapsar; Kapadokya (4.) için bir durak daha.
+Ödeme (K48, K50) ve uygulama bağlantısı satırı test sitesinde (Safari) **denenemez**: sadece mağaza paketinde (TestFlight / Play kapalı test).
 
 | # | Bakılacak | Doğru olan | Not edilecek |
 |---|---|---|---|
@@ -49,6 +50,10 @@ Truva'da (2.) Ayna oyunu (`oturum.ts`: durak sırası çiftse donma). Baştan ü
 | T1 | Truva hareket ekranı | Altta mazgallı sur + kemerli kapı, Zıpzıp surun üstünde (#165); sur yazı/düğme örtmez | Örtme var mı? |
 | T2 | Truva Ayna oyunu | Hareket adı yazar, çocuk takip eder | — |
 | Z1 | Zıpzıp da zıplasın, 📷 kamerayla: zıplarken ekranı 3-5 sn kilitle, aç, **zıplamayı sürdür** | Birkaç zıplamada sayı yine artar (24 Ekim düzeltmesi; eskiden uzun süre takılabiliyordu) | Kaç zıplamada yeniden saydı? |
+
+| K1 | Kapadokya hareket ekranı (#177, 28 Ekim) | Altta kum ve 4 peri bacası, iki yanda 2 küçük balon; orta boş; yazı, sayı, "Yaptım!" örtülmez | Hareket alanı ferah mı, çocuğun dikkatini dağıtıyor mu? |
+| K2 | Kapadokya'da kameralı hareket ("Balonlar havalanıyor") | Sağ alttaki kamera kutusu sağdaki peri bacalarının önünde; sayı okunur | Kutu bir şeyi örtüyor mu? |
+| H1-H4 | **Sadece #178 birleştiyse** (yeni harita): H1 harita canlı, yazılar okunur · H2 Zıpzıp hiçbir şehir adını örtmez (her durak bitince bak) · H3 alttaki "Sıradaki durak" kartına dokununca o durak açılır · H4 küçük kilitli durağa dokununca "önce öncekini bitir" | — | Kartı çocuk kendisi buldu mu? |
 
 Ayrıca: kamera ("Hazırsın!", ayna süresi, "Ayakların görünmüyor"; 🔍 Dene ölçüm satırının ekran görüntüsü), ses (konuştu mu,
 kesilme/üst üste), performans (takılma, ısınma, pil), hata (donan/boş ekran, kapanma; ekran görüntüsünde çocuğun yüzü olmasın).
